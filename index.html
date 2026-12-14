@@ -240,6 +240,31 @@ main{max-width:1240px}
 .card.chr{animation:flip .6s ease-out,chrh 3s linear infinite}
 @keyframes chrh{0%,100%{border-color:#ff3d3d}20%{border-color:#ffd23b}40%{border-color:#3bd16f}60%{border-color:#3b9bff}80%{border-color:#c04bff}}
 #toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:92;max-width:min(92vw,560px);background:#1a0f40;color:#fff;border:3px solid #7a3cff;border-radius:12px;padding:12px 16px;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.7;text-align:center;box-shadow:0 4px 0 #3b1a99;pointer-events:none}
+.wheel{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px;outline:none}
+.wheel:focus-visible{outline:3px solid #ffc400}
+.wbtn{font-family:"Press Start 2P",monospace;font-size:10px;background:#8a3ffc;color:#fff;border:0;border-radius:10px;padding:6px;cursor:pointer;box-shadow:0 3px 0 #4b1fa8}
+.wrow{font-family:"Press Start 2P",monospace;text-transform:uppercase;text-align:center;border-radius:10px;cursor:pointer;user-select:none;transition:all .12s}
+.wfade{font-size:8px;padding:6px;opacity:.45;color:#2a1458}
+.wcur{font-size:12px;padding:14px 6px;background:#2ec4d6;color:#06303a;border:3px solid #6b3fd4;box-shadow:0 4px 0 #0f7f8c}
+.wcur:hover{background:#5ad8e8}
+.ovl{position:fixed;inset:0;z-index:85;overflow:auto;color:#f2ecff;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));background-color:#0d0820;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 28px)}
+.ocont{max-width:900px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.osec{padding:16px}
+.ibar #upmsg,.ibar #fusemsg{font-size:9px;flex:1;text-align:right}
+.fz{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.fslot{width:118px;min-height:118px;border:3px dashed #8a6fd8;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.5;padding:6px;background:#fbf8ff;cursor:pointer;color:#2a1458;word-break:break-word}
+.fslot .em{font-size:38px;line-height:1.2}
+.fslot img{max-width:60px;image-rendering:pixelated;border-radius:8px}
+.fslot.fill{border-style:solid;border-color:#6b3fd4}
+#fr{cursor:default}
+.fop{font-family:"Press Start 2P",monospace;font-size:18px;color:#2a1458}
+.fslot.boom{animation:shufw .15s ease-in-out 6 alternate}
+.urow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:2px dotted #9a86d6;flex-wrap:wrap}
+.urow .uem{font-size:30px;width:44px;text-align:center}
+.urow .uem img{max-width:40px;image-rendering:pixelated;border-radius:6px}
+.urow .un{flex:1;min-width:120px;font-family:"Press Start 2P",monospace;font-size:8px;line-height:1.6;color:#2a1458}
+.urow .reset{margin:0}
+.reset.dis{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -250,9 +275,13 @@ main{max-width:1240px}
 </div>
 <div class="layout">
 <aside class="side">
-  <button id="idxbtn">Index</button>
-  <button id="adminbtn" hidden>Admin panel</button>
-  <button id="termbtn" hidden>Terminal</button>
+  <div class="panel wheel" id="wheel" tabindex="0" aria-label="Menu wheel. Scroll or use the arrows to choose, then open it.">
+    <button class="wbtn" id="wup" aria-label="Previous">&#9650;</button>
+    <div class="wrow wfade" id="wprev"></div>
+    <div class="wrow wcur" id="wcur"></div>
+    <div class="wrow wfade" id="wnext"></div>
+    <button class="wbtn" id="wdn" aria-label="Next">&#9660;</button>
+  </div>
   <div class="panel statbox">
     <div class="srow"><span>COINS:</span><b id="coins">0</b></div>
     <div class="srow"><span>COINS PER SECOND:</span><b id="cps">0</b></div>
@@ -263,8 +292,6 @@ main{max-width:1240px}
   <div class="panel clickzone" id="zone">
     <button id="coin" aria-label="Click to earn coins"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAABLElEQVR4nK2UsWoCQRCGvxwWRwrfwDdIkSqI5gFsAqlt8wDBR8gTiJ2NrbVgkTyAprawFxKIncUVhwTRFGEus7uzexH84eCY2/3237mZgQvrKvah3+GU2jh9t/eaQYFNhj0T9jR4i0KdgAXKW20Ays0YgKxxmwRn/gmTYY/87pW81Q5gAMfDiuNhBcDz43XgvgL2O5wEplVuxizmBYt54cQ1VOc701cFYPvy+3jOLN10m9W7MCqH/g+og2npqzs5tHJWJ+0SoOEvkJxZ8uP3D81gjePwHGei3cd32qF1sjjz4z4scKiL9r/Ovj73NlCq/hyYaDQrXaDTOjUuNUy7E0bQy1JTfjnEYKNZme5lsb9eFqyXf2Wic6ZhvpLjy2p+DaodXxY0ptiAvbh+AB1cjlmCOg+uAAAAAElFTkSuQmCC" alt="" draggable="false"></button>
     <div class="stats" id="cstat"></div>
-    <button class="buy" id="up" style="padding:10px 16px"></button>
-    <button class="buy" id="rb" style="padding:10px 16px;background:var(--c4);color:#fff"></button>
   </div>
 </aside>
 <section class="mainc">
@@ -362,6 +389,32 @@ main{max-width:1240px}
   <div class="dbtns"><button class="buy" id="dup"></button><button class="reset" id="dcoin"></button><button class="reset" id="deq"></button><button class="reset" id="dclose">Close</button></div>
 </div></div>
 <div id="toast" hidden></div>
+<div id="fuse" class="ovl" hidden>
+  <div class="ibar"><span class="it">FUSION CHAMBER</span><span id="fusemsg"></span><button id="fuseclose">CLOSE</button></div>
+  <div class="ocont">
+    <div class="panel osec">
+      <h2>Fuse two items</h2>
+      <p class="sqhint">Pick any two items. They merge into one weird new creature of a better rarity. Both items are used up.</p>
+      <div class="fz"><div class="fslot" id="fa">PICK AN ITEM</div><span class="fop">+</span><div class="fslot" id="fb">PICK AN ITEM</div><span class="fop">=</span><div class="fslot" id="fr">???</div></div>
+      <div id="fprev" class="sqhint" style="margin:10px 0"></div>
+      <button class="buy" id="fgo" style="width:100%;padding:12px">FUSE!</button>
+    </div>
+    <div class="panel osec"><h2>Your items</h2><div class="igrid" id="fpick" style="padding:0"></div></div>
+  </div>
+</div>
+<div id="upov" class="ovl" hidden>
+  <div class="ibar"><span class="it">UPGRADES</span><span id="upmsg"></span><button id="upclose">CLOSE</button></div>
+  <div class="ocont">
+    <div class="panel osec"><h2>Click power</h2><div id="upinfo" class="sqhint" style="margin-bottom:10px"></div><button class="buy" id="up" style="padding:10px 16px"></button></div>
+    <div class="panel osec"><h2>Character upgrades</h2><p class="sqhint">Each upgrade costs 150M coins and adds +100M per click while that character is equipped.</p><div id="uplist"></div></div>
+  </div>
+</div>
+<div id="rbov" class="ovl" hidden>
+  <div class="ibar"><span class="it">REBIRTHS</span><span></span><button id="rbclose">CLOSE</button></div>
+  <div class="ocont">
+    <div class="panel osec"><h2>Rebirth</h2><div id="rbinfo" style="white-space:pre-line;font-size:14px;line-height:1.7;margin-bottom:12px"></div><button class="buy" id="rb" style="padding:10px 16px;background:var(--c4);color:#fff"></button></div>
+  </div>
+</div>
 <div id="pop" hidden><div id="popc"></div></div>
 <div id="pollbox" hidden><b id="pq"></b><div id="pbtns"></div><div id="pmsg" style="margin-top:8px;font-size:14px"></div></div>
 <div id="lock" hidden><h1 id="lt"></h1><p style="color:var(--mute);margin:0">An admin made this change.</p><button class="buy" id="lb" hidden style="padding:12px 24px">Rejoin</button></div>
@@ -437,11 +490,13 @@ const evMult=()=>evLive()&&EV.kind==="coins"?EV.mult:1;
 const XMAS=new Date().getMonth()===11;
 try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(S,JSON.parse(t))}catch(e){}
 if(!S.vv2){delete S.owned[AD.id];S.eq=(S.eq||[]).filter(id=>id!==AD.id);S.vv2=1}
+S.fused=S.fused||[];
+S.fused.forEach(f=>CH.push({id:CH.length,name:f.name,em:f.em,r:f.r,x:1,f:1,b:f.b}));
 Object.keys(S.owned||{}).forEach(k=>{if(!CH[+k])delete S.owned[k]});
 S.eq=(S.eq||[]).filter(id=>CH[id]);
 if(!S.vv3){delete S.owned[GM.id];S.eq=S.eq.filter(id=>id!==GM.id);S.vv3=1}
 if(!S.vv4){delete S.owned[DZ.id];S.eq=S.eq.filter(id=>id!==DZ.id);S.vv4=1}
-if(!S.vv6){for(let i=NEW0;i<CH.length;i++)delete S.owned[i];S.eq=(S.eq||[]).filter(id=>id<NEW0);S.vv6=1}
+if(!S.vv6){for(let i=NEW0;i<NEW0+NEWCH.length;i++)delete S.owned[i];S.eq=(S.eq||[]).filter(id=>id<NEW0);S.vv6=1}
 const $=id=>document.getElementById(id);
 const SFX=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No","Dc"];
 const fmt=n=>{
@@ -468,6 +523,8 @@ function buildPacks(){
 function renderGrid(){
   S.eq=(S.eq||[]).filter(id=>S.owned[id]);
   if(!$("idx").hidden)renderIdx();
+  if(!$("fuse").hidden)renderFuse();
+  if(!$("upov").hidden)renderUpList();
   renderCoin();
   renderSquad();
 }
@@ -475,6 +532,7 @@ function renderTop(){
   $("coins").textContent=fmt(S.coins);
   if(DET!=null&&!$("idet").hidden)$("dup").classList.toggle("dis",S.coins<UPC);
   $("cps").textContent=income()<1e4?income().toFixed(2):fmt(income());$("cpc").textContent=fmt(power());
+  renderOv();
   $("rate").textContent=`+${income()<1e4?income().toFixed(1):fmt(income())} coins per second from your cryptids`;
   $("cstat").textContent=`Each click earns ${fmt(power())} coin${power()>1?"s":""} · Rebirth multiplier x${fmt(rbm())}${xm()>1?` · Squad bonus x${xm()<1e4?+xm().toFixed(2):fmt(xm())}`:""}`;
   const rb=$("rb");
@@ -557,7 +615,7 @@ function fillGive(){
   const s=$("gsel"),key=OWNER?"o":"n";if(!s||s.dataset.f===key)return;s.dataset.f=key;s.textContent="";
   const g1=document.createElement("optgroup"),g2=document.createElement("optgroup");g1.label="Packs";g2.label="Characters";
   PACKS.forEach((p,i)=>{if(p.own&&!OWNER)return;const o=document.createElement("option");o.value="p:"+i;o.textContent=pclean(p.name);g1.appendChild(o)});
-  CH.forEach(c=>{if(c.o&&!OWNER)return;const o=document.createElement("option");o.value="c:"+c.id;o.textContent=c.name+" ("+R[c.r].n+")";g2.appendChild(o)});
+  CH.forEach(c=>{if((c.o&&!OWNER)||c.f)return;const o=document.createElement("option");o.value="c:"+c.id;o.textContent=c.name+" ("+R[c.r].n+")";g2.appendChild(o)});
   s.append(g1,g2);
   const rk=$("rksel");if(rk&&!rk.options.length)for(let n=10;n>=1;n--){const o=document.createElement("option");o.value=n;o.textContent=n+" - "+RN[n];rk.appendChild(o)}
 }
@@ -568,7 +626,7 @@ function givePack(i,n,who){
 function applyGive(g,r){
   const who=RN[r]||"An admin";
   if(Number.isFinite(g.coins)&&g.coins>0){S.coins=Math.min(Number.MAX_VALUE,S.coins+g.coins);toast(who+" gave you "+fmt(g.coins)+" coins!")}
-  if(g.char!=null&&CH[g.char]&&!(CH[g.char].o&&r<11)){S.owned[g.char]=(S.owned[g.char]||0)+1;toast(who+" gave you "+CH[g.char].name+"!")}
+  if(g.char!=null&&CH[g.char]&&!CH[g.char].f&&!(CH[g.char].o&&r<11)){S.owned[g.char]=(S.owned[g.char]||0)+1;toast(who+" gave you "+CH[g.char].name+"!")}
   if(g.pack!=null&&PACKS[g.pack]&&!(PACKS[g.pack].own&&r<11))givePack(g.pack,0,who);
   save();renderGrid();renderTop();
 }
@@ -597,8 +655,8 @@ function procActs(){
 }
 function syncAdmin(){
   calcRank();
-  $("adminbtn").hidden=!ADMIN;if(!ADMIN)$("admin").hidden=true;
-  $("termbtn").hidden=!OWNER;
+  if(!ADMIN)$("admin").hidden=true;
+  if(!OWNER)$("term").hidden=true;
   document.querySelectorAll("[data-rank]").forEach(e=>{e.hidden=MYRANK<+e.dataset.rank});
   $("myrank").textContent=MYRANK?"("+RN[MYRANK]+")":"";
   fillGive();
@@ -786,7 +844,7 @@ function termCmd(line){
   else if(k==="help")tlog("startevent;;3;99x     99x coins for 3 minutes\nstartevent;;3;;magma magma event for 3 minutes\nstopevent            end the event now\nplus every admin command: coins, add, give, rebirth, list...");
   else{tlog(runCmd(t)||"");save();renderGrid();renderTop()}
 }
-$("termbtn").onclick=termOpen;$("tclose").onclick=termClose;
+$("tclose").onclick=termClose;
 $("tin").addEventListener("keydown",e=>{if(e.key==="Enter"){const v=$("tin").value;$("tin").value="";termCmd(v)}if(e.key==="Escape")termClose()});
 function renderCoin(){
   const id=S.skin,c=id!=null?CH[id]:null,ok=!!(c&&S.owned[id]),b=$("coin"),key=ok?"s"+id:"d";
@@ -823,15 +881,17 @@ $("dclose").onclick=()=>{$("idet").hidden=true};
 $("idet").addEventListener("click",e=>{if(e.target===$("idet"))$("idet").hidden=true});
 let IDXF="all",IDXALL=false;
 const PC=["#5aa02c","#6b7a99","#d49b0a","#3a3fb8","#2f6fe0","#0e9aa7","#7a3cff","#c026d3","#e0366f","#ea580c"];
-const pcol=(p,i)=>p.xmas?"#c0283a":p.bz?"#3b9bff":p.ca?"#7c3aed":p.hid?"#3b3b52":p.own?"#d9960a":PC[i%PC.length];
+const pcol=(p,i)=>p.fus?"#ff7a18":p.xmas?"#c0283a":p.bz?"#3b9bff":p.ca?"#7c3aed":p.hid?"#3b3b52":p.own?"#d9960a":PC[i%PC.length];
 function pclean(n){return n.replace(/^[^A-Za-z0-9]+/,"")}
 function packChars(p){
+  if(p.fus)return CH.filter(c=>c.f);
   if(p.items)return p.items.map(([id])=>CH[id]);
   const t=p.odds.map((o,j)=>o>0?j:-1).filter(j=>j>=0);
   return CH.filter(c=>t.includes(c.r)&&!!c.x===!!p.xmas&&!c.o);
 }
 function renderIdx(){
   const all=PACKS.map((p,i)=>({p,i})).filter(({p})=>!p.own||OWNER);
+  if((S.fused||[]).length)all.push({p:{name:"Fusions",fus:true,odds:[]},i:"fus"});
   const normal=all.filter(({p})=>!p.own),secret=all.filter(({p})=>p.own);
   const ids=new Set();all.forEach(({p})=>packChars(p).forEach(c=>ids.add(c.id)));
   let found=0;ids.forEach(id=>{if(S.owned[id])found++});
@@ -861,15 +921,142 @@ function renderIdx(){
     root.append(h,g);
   });
 }
-$("idxbtn").onclick=()=>{IDXF="all";$("idx").hidden=false;renderIdx()};
 $("idxclose").onclick=()=>{$("idx").hidden=true};
-addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("idet").hidden)$("idet").hidden=true;else if(!$("idx").hidden)$("idx").hidden=true});
-$("adminbtn").onclick=async()=>{
-  const p=$("admin"),b=$("adminbtn");
+addEventListener("keydown",e=>{if(e.key!=="Escape"||e.ctrlKey)return;for(const id of ["idet","fuse","upov","rbov","idx"]){if(!$(id).hidden){$(id).hidden=true;break}}});
+
+const WH=[["index","Index"],["fusion","Fusion Chamber"],["upgrades","Upgrades"],["rebirths","Rebirths"]];
+let WI=0,WT=0,FA=null,FB=null;
+function renderWheel(){
+  const n=WH.length,g=i=>WH[((i%n)+n)%n][1].toUpperCase();
+  $("wprev").textContent=g(WI-1);$("wcur").textContent=g(WI);$("wnext").textContent=g(WI+1);
+}
+function wheelStep(d){WI=((WI+d)%WH.length+WH.length)%WH.length;renderWheel()}
+function openMenu(k){
+  if(k==="index"){IDXF="all";$("idx").hidden=false;renderIdx()}
+  else if(k==="fusion"){FA=FB=null;$("fuse").hidden=false;renderFuse()}
+  else if(k==="upgrades"){$("upov").hidden=false;$("upmsg").textContent="";renderTop();renderUpList()}
+  else if(k==="rebirths"){$("rbov").hidden=false;renderTop()}
+}
+$("wheel").addEventListener("wheel",e=>{e.preventDefault();if(Date.now()-WT<170)return;WT=Date.now();wheelStep(e.deltaY>0?1:-1)},{passive:false});
+$("wup").onclick=()=>wheelStep(-1);$("wdn").onclick=()=>wheelStep(1);
+$("wprev").onclick=()=>wheelStep(-1);$("wnext").onclick=()=>wheelStep(1);
+$("wcur").onclick=()=>openMenu(WH[WI][0]);
+$("wheel").addEventListener("keydown",e=>{
+  if(e.key==="ArrowUp"){e.preventDefault();wheelStep(-1)}
+  else if(e.key==="ArrowDown"){e.preventDefault();wheelStep(1)}
+  else if(e.key==="Enter"){e.preventDefault();openMenu(WH[WI][0])}
+});
+renderWheel();
+$("fuseclose").onclick=()=>{$("fuse").hidden=true};
+$("upclose").onclick=()=>{$("upov").hidden=true};
+$("rbclose").onclick=()=>{$("rbov").hidden=true};
+
+function renderOv(){
+  if(!$("upov").hidden){
+    $("upinfo").textContent="Click level "+S.lvl+". Each level adds +1 coin per click.";
+    document.querySelectorAll(".upb").forEach(b=>b.classList.toggle("dis",S.coins<UPC));
+  }
+  if(!$("rbov").hidden){
+    $("rbinfo").textContent="Rebirths done: "+fmt(S.rb||0)+"\nCurrent multiplier: x"+fmt(rbm())+"\nNext rebirth costs "+fmt(rbCost())+" coins and gives x"+fmt(rbm()+1)+"\nRebirthing resets your coins and click level. You keep your characters.";
+  }
+}
+function renderUpList(){
+  const box=$("uplist");box.textContent="";
+  const own=CH.filter(c=>S.owned[c.id]>0).sort((a,b)=>b.r-a.r||a.id-b.id);
+  if(!own.length){box.textContent="You do not own any characters yet.";return}
+  own.forEach(c=>{
+    const row=document.createElement("div"),em=document.createElement("div"),nm=document.createElement("div"),bt=document.createElement("button");
+    row.className="urow";em.className="uem";em.innerHTML=av(c);nm.className="un";
+    nm.textContent=c.name+" | "+R[c.r].n+" | Lv "+((S.up&&S.up[c.id])||0)+" | +"+fmt(cbOf(c))+"/click";
+    bt.className="reset upb"+(S.coins<UPC?" dis":"");bt.textContent="Upgrade "+fmt(UPC);
+    bt.onclick=()=>{$("upmsg").textContent=doUpgrade(c.id)?"Upgraded "+c.name:"Not enough coins.";renderUpList()};
+    row.append(em,nm,bt);box.appendChild(row);
+  });
+}
+
+const LAD=[0,1,2,3,4,5,6,7,10,11],BASEB=[0,.5,1,2,5,10,35,110,500,2500];
+const ADJ=["Mutant","Glitched","Cursed","Wobbly","Feral","Sticky","Cosmic","Haunted","Turbo","Squishy","Melted","Spicy"];
+const posOf=r=>{const i=LAD.indexOf(r);return i<0?LAD.length-1:i};
+function mash(x,y){
+  const wx=x.split(" "),wy=y.split(" "),wholeX=wx.length>1,wholeY=wy.length>1;
+  const L=wholeX?wx[0]:x.slice(0,Math.ceil(x.length/2));
+  const Rt=wholeY?wy[wy.length-1]:y.slice(Math.floor(y.length/2)).toLowerCase();
+  return L+((wholeX&&wholeY)?" ":"")+Rt;
+}
+function fuseOk(){
+  if(FA==null||FB==null)return false;
+  const h=n=>S.owned[n]||0;
+  return FA===FB?h(FA)>=2:(h(FA)>=1&&h(FB)>=1);
+}
+function renderFuse(){
+  const fill=(el,id)=>{
+    el.textContent="";
+    if(id==null){el.textContent="PICK AN ITEM";el.classList.remove("fill");return}
+    const c=CH[id],e=document.createElement("div"),n=document.createElement("div");
+    e.className="em";e.innerHTML=av(c);n.textContent=c.name;el.append(e,n);el.classList.add("fill");
+  };
+  fill($("fa"),FA);fill($("fb"),FB);
+  if(!$("fr").dataset.keep)$("fr").textContent="???";
+  const pv=$("fprev");
+  if(FA!=null&&FB!=null){
+    const A=CH[FA],B=CH[FB],np=Math.min(LAD.length-1,Math.max(posOf(A.r),posOf(B.r))+1);
+    pv.textContent=fuseOk()?("Result: a "+R[LAD[np]].n+" creature (from "+R[A.r].n+" + "+R[B.r].n+"). Bonus +"+(BASEB[np]+.5*((A.b||0)+(B.b||0)))+"x coins when equipped."):"You need 2 copies to fuse the same item with itself.";
+  }else pv.textContent="Choose two items below.";
+  $("fgo").classList.toggle("dis",!fuseOk());
+  const pk=$("fpick");pk.textContent="";
+  const own=CH.filter(c=>S.owned[c.id]>0).sort((a,b)=>b.r-a.r||a.id-b.id);
+  if(!own.length){pk.textContent="You do not own any items yet. Open some packs first.";return}
+  own.forEach(c=>{
+    const d=document.createElement("div"),e=document.createElement("div"),n=document.createElement("div"),bd=document.createElement("span");
+    d.className="icard found";e.className="iem";e.innerHTML=av(c);n.className="inm";n.textContent=c.name;
+    bd.className="ibadge";bd.textContent="x"+S.owned[c.id];
+    d.append(e,n,bd);d.style.cursor="pointer";
+    d.onclick=()=>{
+      $("fr").dataset.keep="";
+      if(FA===null)FA=c.id;else if(FB===null)FB=c.id;else{FA=FB;FB=c.id}
+      $("fusemsg").textContent="";renderFuse();
+    };
+    pk.appendChild(d);
+  });
+}
+$("fa").onclick=()=>{FA=null;$("fr").dataset.keep="";renderFuse()};
+$("fb").onclick=()=>{FB=null;$("fr").dataset.keep="";renderFuse()};
+function doFuse(){
+  if(!fuseOk()){$("fusemsg").textContent="Pick two items you own.";return}
+  const a=FA,b=FB,A=CH[a],B=CH[b];
+  const np=Math.min(LAD.length-1,Math.max(posOf(A.r),posOf(B.r))+1),r=LAD[np];
+  const bonus=BASEB[np]+.5*((A.b||0)+(B.b||0));
+  const name=ADJ[Math.floor(Math.random()*ADJ.length)]+" "+mash(A.name,B.name);
+  const em=A.em===B.em?A.em+"\u2728":A.em+B.em;
+  S.owned[a]-=1;S.owned[b]-=1;
+  let c=CH.find(x=>x.f&&x.name===name&&x.em===em);
+  if(!c){S.fused.push({name,em,r,b:bonus});c={id:CH.length,name,em,r,x:1,f:1,b:bonus};CH.push(c)}
+  S.owned[c.id]=(S.owned[c.id]||0)+1;
+  save();FA=FB=null;
+  const card='<div class="card '+(r>=5?"sup":"")+(r===10?" chr":"")+'" style="--rc:'+R[r].c+'"><div class="em">'+av(c)+'</div><div class="rn">'+R[r].n+'</div><div class="nm">'+c.name+'</div><div class="tag">Fused from '+A.name+' + '+B.name+' \u00b7 +'+bonus+'x coins when equipped</div></div>';
+  ["fa","fb"].forEach(id=>{$(id).classList.add("boom");setTimeout(()=>$(id).classList.remove("boom"),1000)});
+  setTimeout(()=>{
+    $("fr").dataset.keep="1";$("fr").innerHTML='<div class="em">'+av(c)+'</div><div>'+c.name+'</div>';
+    $("fusemsg").textContent="Created "+c.name+"!";
+    popShow(card,4500);if(r>=3)fx(c);
+    renderGrid();renderTop();renderFuse();
+  },900);
+}
+$("fgo").onclick=doFuse;
+function toggleAdmin(){
+  const p=$("admin");
   if(!p.hidden){p.hidden=true;return}
-  if(ADMIN){p.hidden=false;$("cmd").focus()}
-  else{b.textContent="Owner only";setTimeout(()=>b.textContent="Admin panel",2000)}
-};
+  if(ADMIN){p.hidden=false;p.scrollIntoView({block:"start"})}
+}
+addEventListener("keydown",e=>{
+  if(e.altKey&&!e.ctrlKey&&e.key==="Backspace"){
+    const t=e.target,typing=t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable);
+    if(typing)return;
+    e.preventDefault();toggleAdmin();
+  }else if(e.ctrlKey&&e.key==="Escape"&&OWNER){
+    e.preventDefault();if($("term").hidden)termOpen();else termClose();
+  }
+});
 const find=q=>{q=q.trim();if(/^\d+$/.test(q))return CH[+q];return CH.find(c=>c.name.toLowerCase()===q)||CH.find(c=>c.name.toLowerCase().includes(q))};
 function runCmd(t){
   const w=t.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return"";
@@ -893,7 +1080,7 @@ function runCmd(t){
   if(c==="giveall"){CH.forEach(x=>S.owned[x.id]=Math.max(1,S.owned[x.id]||0));return "Unlocked all cryptids"}
   if(c==="clear"){S.owned={};S.eq=[];return "Collection cleared"}
   if(c==="clearsquad"){S.eq=[];return "Squad cleared"}
-  if(c==="reset"){S.coins=0;S.lvl=0;S.mult=1;S.rb=0;S.owned={};S.eq=[];S.up={};S.skin=null;return "Everything reset"}
+  if(c==="reset"){S.coins=0;S.lvl=0;S.mult=1;S.rb=0;S.owned={};S.eq=[];S.up={};S.skin=null;S.fused=[];return "Everything reset"}
   return "Unknown command. Type help.";
 }
 $("cmd").addEventListener("keydown",e=>{
